@@ -27,6 +27,13 @@
         { "id": "20261122-rampage", "name": "Rampage Engine game development", "icon": "🎮", "minutes": 60, "startTime": null },
         { "id": "20261122-shower", "name": "Cold shower", "icon": "🚿", "minutes": 0, "startTime": null }
       ]
+    },
+    "2026-11-29": {
+      "activities": [
+        { "id": "20261129-wake", "name": "Woke up", "icon": "⏰", "minutes": 0, "startTime": "08:30" },
+        { "id": "20261129-room-tidy", "name": "Tidying my room", "icon": "🧹", "minutes": 60, "startTime": "08:30" },
+        { "id": "20261129-homo-deus", "name": "Breakfast + reading — Homo Deus", "icon": "📖", "minutes": 90, "startTime": "09:30", "bookId": "homo-deus" }
+      ]
     }
   },
   "books": [
