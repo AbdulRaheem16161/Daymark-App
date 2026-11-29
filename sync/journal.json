@@ -28,6 +28,17 @@
         { "id": "20261122-shower", "name": "Cold shower", "icon": "🚿", "minutes": 0, "startTime": null }
       ]
     },
+    "2026-11-27": {
+      "activities": [
+        { "id": "20261127-wake", "name": "Woke up", "icon": "⏰", "minutes": 0, "startTime": "09:00" },
+        { "id": "20261127-arrive", "name": "Arrived at Saiga, my game development workspace where courses are also held (around 10:00–10:30 AM)", "icon": "📍", "minutes": 0, "startTime": "10:30" },
+        { "id": "20261127-teach", "name": "Taught a student", "icon": "📚", "minutes": 60, "startTime": null },
+        { "id": "20261127-game", "name": "Worked on my game (about 2–3 hours)", "icon": "🎮", "minutes": 150, "startTime": null },
+        { "id": "20261127-nap", "name": "Rested and took a short nap at Saiga (about 1–2 hours total)", "icon": "🛋️", "minutes": 90, "startTime": null },
+        { "id": "20261127-home", "name": "Got home around 7 PM and rested for the evening", "icon": "🏠", "minutes": 0, "startTime": "19:00" },
+        { "id": "20261127-sleep", "name": "Fell asleep around midnight–1:00 AM", "icon": "💤", "minutes": 0, "startTime": null }
+      ]
+    },
     "2026-11-28": {
       "activities": [
         { "id": "20261128-prep", "name": "Got ready", "icon": "🕘", "minutes": 60, "startTime": "09:00" },
