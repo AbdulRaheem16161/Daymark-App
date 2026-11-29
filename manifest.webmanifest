@@ -1,0 +1,11 @@
+{
+  "name": "Daymark Time Journal",
+  "short_name": "Daymark",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f3ed",
+  "theme_color": "#326b50",
+  "description": "A private visual journal of how you spend your time."
+}
+
