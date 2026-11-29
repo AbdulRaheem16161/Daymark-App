@@ -1,0 +1,36 @@
+{
+  "days": {
+    "2026-11-21": {
+      "activities": [
+        { "id": "20261121-sleep", "name": "Sleep", "icon": "💤", "minutes": 480, "startTime": null },
+        { "id": "20261121-friends", "name": "Time with friends", "icon": "🤝", "minutes": 300, "startTime": null },
+        { "id": "20261121-study", "name": "Studying", "icon": "📚", "minutes": 180, "startTime": null },
+        { "id": "20261121-travel", "name": "Travel", "icon": "🚗", "minutes": 120, "startTime": null },
+        { "id": "20261121-reading", "name": "Reading — Why Buddhism is True", "icon": "📖", "minutes": 60, "startTime": null }
+      ]
+    },
+    "2026-11-22": {
+      "activities": [
+        { "id": "20261122-reset", "name": "Morning reset & room tidy", "icon": "🫧", "minutes": 120, "startTime": null },
+        { "id": "20261122-breakfast", "name": "Netflix & breakfast", "icon": "📺", "minutes": 60, "startTime": null },
+        { "id": "20261122-anki", "name": "Daily habits + Anki vocabulary", "icon": "📚", "minutes": 25, "startTime": null },
+        { "id": "20261122-meditation", "name": "Meditation, clearing mind & planning", "icon": "🧘", "minutes": 60, "startTime": null },
+        { "id": "20261122-dad", "name": "Call with Dad", "icon": "📞", "minutes": 30, "startTime": null },
+        { "id": "20261122-market", "name": "Market trip — registers", "icon": "🛍️", "minutes": 30, "startTime": null },
+        { "id": "20261122-book", "name": "Audiobook: Homo Deus", "icon": "🎧", "minutes": 90, "startTime": null, "bookId": "homo-deus" },
+        { "id": "20261122-obsidian", "name": "Organizing and writing up stuff in Obsidian", "icon": "", "image": "https://obsidian.md/images/obsidian-logo-gradient.svg", "minutes": 0, "startTime": null },
+        { "id": "20261122-map-print", "name": "World map practice sheets", "icon": "🗺️", "minutes": 30, "startTime": null },
+        { "id": "20261122-map-study", "name": "Memorizing the world map", "icon": "🌍", "minutes": 60, "startTime": null },
+        { "id": "20261122-premiere", "name": "Premiere Pro + Codex testing", "icon": "🎬", "minutes": 110, "startTime": null },
+        { "id": "20261122-blender", "name": "Blender + Codex testing", "icon": "🧊", "minutes": 110, "startTime": null },
+        { "id": "20261122-daymark", "name": "Daymark app development", "icon": "◷", "minutes": 110, "startTime": null },
+        { "id": "20261122-rampage", "name": "Rampage Engine game development", "icon": "🎮", "minutes": 60, "startTime": null },
+        { "id": "20261122-shower", "name": "Cold shower", "icon": "🚿", "minutes": 0, "startTime": null }
+      ]
+    }
+  },
+  "books": [
+    { "id": "homo-deus", "title": "Homo Deus", "totalMinutes": 840 }
+  ]
+}
+
