@@ -28,6 +28,15 @@
         { "id": "20261122-shower", "name": "Cold shower", "icon": "🚿", "minutes": 0, "startTime": null }
       ]
     },
+    "2026-11-28": {
+      "activities": [
+        { "id": "20261128-prep", "name": "Got ready", "icon": "🕘", "minutes": 60, "startTime": "09:00" },
+        { "id": "20261128-travel", "name": "Travel to the hospital", "icon": "🚗", "minutes": 30, "startTime": "10:00" },
+        { "id": "20261128-hospital", "name": "Hospital visit and trip home", "icon": "🏥", "minutes": 330, "startTime": "10:30" },
+        { "id": "20261128-rest", "name": "Rested at home for the rest of the day", "icon": "🛋️", "minutes": 0, "startTime": "16:00" },
+        { "id": "20261128-bed", "name": "Went to bed around 11:00–11:30 PM, fell asleep around 2:00 AM and slept little", "icon": "💤", "minutes": 0, "startTime": "23:30" }
+      ]
+    },
     "2026-11-29": {
       "activities": [
         { "id": "20261129-wake", "name": "Woke up", "icon": "⏰", "minutes": 0, "startTime": "08:30" },
