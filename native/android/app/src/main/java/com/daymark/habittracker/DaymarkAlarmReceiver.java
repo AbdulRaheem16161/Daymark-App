@@ -36,7 +36,7 @@ public final class DaymarkAlarmReceiver extends BroadcastReceiver {
             JSONObject alarm = findAlarm(context, id);
             if (alarm == null) return;
             schedule(context, alarm);
-            showNotification(context, alarm);
+            if (!DaymarkAlarmService.startRinging(context, alarm)) showNotification(context, alarm);
         }
     }
 
@@ -54,6 +54,7 @@ public final class DaymarkAlarmReceiver extends BroadcastReceiver {
 
     static void removeAlarm(Context context, String id) {
         cancelAlarm(context, id);
+        DaymarkAlarmService.stopIfActive(context, id);
         JSONArray current = readAlarms(context), updated = new JSONArray();
         for (int i = 0; i < current.length(); i++) {
             JSONObject alarm = current.optJSONObject(i);
