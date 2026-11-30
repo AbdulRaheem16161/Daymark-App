@@ -19,6 +19,9 @@ import org.json.JSONObject;
 
 public final class DaymarkAlarmBridge {
     private static final int NOTIFICATION_REQUEST = 7412;
+    private static final String PREFS = "daymark_daily_alarms";
+    private static final String KEY_ACTIVE_ID = "active_alarm_id";
+    private static final String KEY_ACTIVE_ALARM = "active_alarm_json";
     private final Activity activity;
 
     DaymarkAlarmBridge(Activity activity) { this.activity = activity; }
@@ -104,6 +107,20 @@ public final class DaymarkAlarmBridge {
     public String cancel(String id) {
         DaymarkAlarmReceiver.removeAlarm(activity, id);
         return "cancelled";
+    }
+
+    @JavascriptInterface
+    public String getActiveAlarm() {
+        if (!DaymarkAlarmService.isRinging()) return "{}";
+        return activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_ACTIVE_ALARM, "{}");
+    }
+
+    @JavascriptInterface
+    public String stopRinging() {
+        activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .remove(KEY_ACTIVE_ID).remove(KEY_ACTIVE_ALARM).apply();
+        activity.stopService(new Intent(activity, DaymarkAlarmService.class));
+        return "stopping";
     }
 }
 
