@@ -90,6 +90,9 @@ public final class DaymarkAlarmBridge {
         try {
             JSONObject alarm = new JSONObject(alarmJson);
             DaymarkAlarmReceiver.saveAlarm(activity, alarm);
+            boolean notifications = Build.VERSION.SDK_INT < 33 ||
+                activity.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
+            if (!notifications) return "notifications_required";
             AlarmManager manager = (AlarmManager) activity.getSystemService(Context.ALARM_SERVICE);
             if (Build.VERSION.SDK_INT >= 31 && !manager.canScheduleExactAlarms()) return "exact_required";
             DaymarkAlarmReceiver.schedule(activity, alarm);
