@@ -22,6 +22,7 @@ public final class DaymarkAlarmReceiver extends BroadcastReceiver {
     private static final String PREFS = "daymark_daily_alarms";
     private static final String KEY_ALARMS = "alarms";
     private static final String ACTION_ALARM = "com.daymark.habittracker.DAILY_ALARM";
+    private static final String ACTION_SNOOZE = "com.daymark.habittracker.SNOOZED_ALARM";
 
     @Override public void onReceive(Context context, Intent intent) {
         String action = intent == null ? "" : intent.getAction();
@@ -31,11 +32,11 @@ public final class DaymarkAlarmReceiver extends BroadcastReceiver {
             scheduleAll(context);
             return;
         }
-        if (ACTION_ALARM.equals(action)) {
+        if (ACTION_ALARM.equals(action) || ACTION_SNOOZE.equals(action)) {
             String id = intent.getStringExtra("id");
             JSONObject alarm = findAlarm(context, id);
             if (alarm == null) return;
-            schedule(context, alarm);
+            if (ACTION_ALARM.equals(action)) schedule(context, alarm);
             if (!DaymarkAlarmService.startRinging(context, alarm)) showNotification(context, alarm);
         }
     }
@@ -110,6 +111,38 @@ public final class DaymarkAlarmReceiver extends BroadcastReceiver {
         manager.setAlarmClock(new AlarmManager.AlarmClockInfo(next.getTimeInMillis(), show), operation);
     }
 
+    static boolean scheduleSnooze(Context context, String id, int minutes) {
+        if (minutes != 5 && minutes != 10 && minutes != 20) return false;
+        JSONObject alarm = findAlarm(context, id);
+        if (alarm == null) return false;
+        AlarmManager manager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+        if (Build.VERSION.SDK_INT >= 31 && !manager.canScheduleExactAlarms()) return false;
+        cancelSnooze(context, id);
+        Calendar next = Calendar.getInstance();
+        next.add(Calendar.MINUTE, minutes);
+        Intent operationIntent = new Intent(context, DaymarkAlarmReceiver.class)
+            .setAction(ACTION_SNOOZE).putExtra("id", id);
+        PendingIntent operation = PendingIntent.getBroadcast(context, snoozeRequestCode(id), operationIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        Intent showIntent = new Intent(context, MainActivity.class)
+            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        PendingIntent show = PendingIntent.getActivity(context, snoozeRequestCode(id), showIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        manager.setAlarmClock(new AlarmManager.AlarmClockInfo(next.getTimeInMillis(), show), operation);
+        return true;
+    }
+
+    private static int snoozeRequestCode(String id) { return id.hashCode() ^ 0x5A00A11; }
+
+    private static void cancelSnooze(Context context, String id) {
+        if (id == null || id.isEmpty()) return;
+        Intent intent = new Intent(context, DaymarkAlarmReceiver.class).setAction(ACTION_SNOOZE).putExtra("id", id);
+        PendingIntent operation = PendingIntent.getBroadcast(context, snoozeRequestCode(id), intent,
+            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        ((AlarmManager) context.getSystemService(Context.ALARM_SERVICE)).cancel(operation);
+        operation.cancel();
+    }
+
     private static void cancelAlarm(Context context, String id) {
         if (id == null || id.isEmpty()) return;
         Intent intent = new Intent(context, DaymarkAlarmReceiver.class).setAction(ACTION_ALARM).putExtra("id", id);
@@ -117,6 +150,7 @@ public final class DaymarkAlarmReceiver extends BroadcastReceiver {
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         ((AlarmManager) context.getSystemService(Context.ALARM_SERVICE)).cancel(operation);
         operation.cancel();
+        cancelSnooze(context, id);
     }
 
     private static void showNotification(Context context, JSONObject alarm) {
