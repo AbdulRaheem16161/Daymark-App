@@ -20,6 +20,7 @@ import org.json.JSONObject;
 public final class DaymarkAlarmService extends Service {
     static final String ACTION_START = "com.daymark.habittracker.START_RINGING_ALARM";
     static final String ACTION_STOP = "com.daymark.habittracker.STOP_RINGING_ALARM";
+    static final String ACTION_SNOOZE = "com.daymark.habittracker.SNOOZE_RINGING_ALARM";
     private static final String PREFS = "daymark_daily_alarms";
     private static final String KEY_ACTIVE_ID = "active_alarm_id";
     private static final String KEY_ACTIVE_ALARM = "active_alarm_json";
@@ -28,6 +29,9 @@ public final class DaymarkAlarmService extends Service {
 
     private MediaPlayer player;
     private String activeId = "";
+    private static volatile boolean ringing;
+
+    static boolean isRinging() { return ringing; }
 
     static boolean startRinging(Context context, JSONObject alarm) {
         Intent intent = new Intent(context, DaymarkAlarmService.class)
@@ -59,6 +63,17 @@ public final class DaymarkAlarmService extends Service {
             if (requestedId == null || requestedId.equals(activeId)) stopRinging();
             return START_NOT_STICKY;
         }
+        if (ACTION_SNOOZE.equals(action)) {
+            String requestedId = intent.getStringExtra("id");
+            int minutes = intent.getIntExtra("minutes", 0);
+            if (requestedId != null && requestedId.equals(activeId) &&
+                DaymarkAlarmReceiver.scheduleSnooze(this, activeId, minutes)) {
+                stopRinging();
+            } else {
+                updateNotification("Could not snooze · check Alarms & reminders access");
+            }
+            return START_NOT_STICKY;
+        }
 
         JSONObject alarm = readAlarm(intent);
         if (alarm == null) {
@@ -66,11 +81,12 @@ public final class DaymarkAlarmService extends Service {
             return START_NOT_STICKY;
         }
         activeId = alarm.optString("id", "");
+        ringing = true;
         getSharedPreferences(PREFS, MODE_PRIVATE).edit()
             .putString(KEY_ACTIVE_ID, activeId)
             .putString(KEY_ACTIVE_ALARM, alarm.toString())
             .apply();
-        startAsForeground(alarm);
+        startAsForeground(alarm, null);
         play(alarm.optString("soundUri", Settings.System.DEFAULT_ALARM_ALERT_URI.toString()), false);
         return START_STICKY;
     }
@@ -87,8 +103,8 @@ public final class DaymarkAlarmService extends Service {
         }
     }
 
-    private void startAsForeground(JSONObject alarm) {
-        Notification notification = buildNotification(alarm);
+    private void startAsForeground(JSONObject alarm, String message) {
+        Notification notification = buildNotification(alarm, message);
         if (Build.VERSION.SDK_INT >= 29) {
             startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
         } else {
@@ -96,31 +112,41 @@ public final class DaymarkAlarmService extends Service {
         }
     }
 
-    private Notification buildNotification(JSONObject alarm) {
+    private Notification buildNotification(JSONObject alarm, String message) {
         String label = alarm.optString("label", "Daily reminder");
         Intent open = new Intent(this, MainActivity.class)
             .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         PendingIntent content = PendingIntent.getActivity(this, NOTIFICATION_ID, open,
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        Intent stopIntent = new Intent(this, DaymarkAlarmService.class)
-            .setAction(ACTION_STOP).putExtra("id", activeId);
-        PendingIntent stop = PendingIntent.getService(this, NOTIFICATION_ID, stopIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         Notification.Builder builder = Build.VERSION.SDK_INT >= 26
             ? new Notification.Builder(this, CHANNEL_ID) : new Notification.Builder(this);
         builder.setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
             .setContentTitle("Daymark alarm")
-            .setContentText(label + " · tap Stop to silence")
+            .setContentText(message == null ? label + " · snooze 5, 10 or 20 minutes" : message)
             .setCategory(Notification.CATEGORY_ALARM)
             .setPriority(Notification.PRIORITY_MAX)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setOngoing(true)
             .setAutoCancel(false)
             .setOnlyAlertOnce(true)
-            .setContentIntent(content)
-            .addAction(new Notification.Action.Builder(android.R.drawable.ic_media_pause, "Stop", stop).build());
+            .setContentIntent(content);
+        for (int minutes : new int[]{5, 10, 20}) {
+            Intent snoozeIntent = new Intent(this, DaymarkAlarmService.class)
+                .setAction(ACTION_SNOOZE).putExtra("id", activeId).putExtra("minutes", minutes);
+            PendingIntent snooze = PendingIntent.getService(this, NOTIFICATION_ID + minutes, snoozeIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            builder.addAction(new Notification.Action.Builder(android.R.drawable.ic_lock_idle_alarm,
+                "Snooze " + minutes + "m", snooze).build());
+        }
         if (Build.VERSION.SDK_INT < 26) builder.setVibrate(new long[]{0, 500, 250, 500, 250, 500});
         return builder.build();
+    }
+
+    private void updateNotification(String message) {
+        JSONObject alarm = readAlarm(null);
+        if (alarm == null) return;
+        NotificationManager manager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+        manager.notify(NOTIFICATION_ID, buildNotification(alarm, message));
     }
 
     private void createChannel() {
@@ -170,6 +196,7 @@ public final class DaymarkAlarmService extends Service {
 
     private void stopRinging() {
         releasePlayer();
+        ringing = false;
         stopForeground(true);
         getSharedPreferences(PREFS, MODE_PRIVATE).edit()
             .remove(KEY_ACTIVE_ID).remove(KEY_ACTIVE_ALARM).apply();
@@ -178,6 +205,7 @@ public final class DaymarkAlarmService extends Service {
 
     @Override public void onDestroy() {
         releasePlayer();
+        ringing = false;
         getSharedPreferences(PREFS, MODE_PRIVATE).edit()
             .remove(KEY_ACTIVE_ID).remove(KEY_ACTIVE_ALARM).apply();
         super.onDestroy();
